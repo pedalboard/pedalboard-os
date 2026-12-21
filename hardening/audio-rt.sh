@@ -32,11 +32,11 @@ echo "=== IRQ affinity: pin USB + I2S to core 0 ==="
 # Keep cores 2+3 clean for JACK audio processing.
 # USB IRQs (xhci_hcd) → core 0
 for irq in $(grep xhci /proc/interrupts | awk -F: '{print $1}' | tr -d ' '); do
-    echo 1 > /proc/irq/$irq/smp_affinity 2>/dev/null || true
+    echo 1 > "/proc/irq/$irq/smp_affinity" 2>/dev/null || true
 done
 # I2S/PCM IRQs → core 0
 for irq in $(grep -E "i2s|pcm|hifiberry" /proc/interrupts | awk -F: '{print $1}' | tr -d ' '); do
-    echo 1 > /proc/irq/$irq/smp_affinity 2>/dev/null || true
+    echo 1 > "/proc/irq/$irq/smp_affinity" 2>/dev/null || true
 done
 echo "  USB and I2S IRQs pinned to core 0"
 

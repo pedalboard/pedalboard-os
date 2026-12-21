@@ -2,7 +2,6 @@
 set -e
 
 SERVICES="pedalboard-modui pedalboard-bridge pedalboard-modhost pedalboard-jack"
-TARGETS="pedalboard-gig pedalboard-dev"
 
 case "$1" in
     remove|purge)

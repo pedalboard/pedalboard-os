@@ -19,7 +19,6 @@
 
 set -euo pipefail
 
-TESTS_DIR="$(cd "$(dirname "$0")" && pwd)"
 BRIDGE_URL="${BRIDGE_URL:-http://localhost:8080}"
 MIDI_FIFO="${MIDI_FIFO:-/tmp/midi-fifo}"
 TIMEOUT=30
@@ -76,7 +75,7 @@ check_env() {
 # Send a MIDI Program Change (0xC0 + program number) via FIFO
 send_program_change() {
     local program=$1
-    printf "\\xc0\\x$(printf '%02x' "$program")" > "$MIDI_FIFO"
+    printf '%b' "\\xc0\\x$(printf '%02x' "$program")" > "$MIDI_FIFO"
     sleep 1  # Give bridge time to process
 }
 
@@ -135,7 +134,7 @@ test_rapid_preset_switching() {
 
     # Send several preset switches in quick succession
     for i in 0 1 2 0 1 2 0; do
-        printf "\\xc0\\x0$i" > "$MIDI_FIFO"
+        printf '%b' "\\xc0\\x0$i" > "$MIDI_FIFO"
         sleep 0.1
     done
     sleep 2

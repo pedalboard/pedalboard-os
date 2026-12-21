@@ -35,7 +35,7 @@ if [ "$MODE" = "test" ]; then
         -audio /opt/pedalboard-os/tests/audio-patches-test.json -modhost localhost:5555 &
 
     # Wait for bridge to be ready
-    for i in $(seq 1 40); do
+    for _ in $(seq 1 40); do
         response=$(curl -sf http://localhost:8080/mode 2>/dev/null || true)
         if [ "$response" = "live" ]; then
             break
@@ -59,13 +59,13 @@ else
     # Start simulator if binary is available
     SIM_BIN=$(command -v pedalboard-sim 2>/dev/null || echo "/opt/sim-bin/pedalboard-sim")
     if [ -x "$SIM_BIN" ]; then
-        CONFIG_ARG=""
+        CONFIG_ARGS=()
         if [ -f /opt/sim-bin/setlist.yaml ]; then
-            CONFIG_ARG="--yaml /opt/sim-bin/setlist.yaml"
+            CONFIG_ARGS=(--yaml /opt/sim-bin/setlist.yaml)
         elif [ -f /opt/pedalboard-os/setlist.yaml ]; then
-            CONFIG_ARG="--yaml /opt/pedalboard-os/setlist.yaml"
+            CONFIG_ARGS=(--yaml /opt/pedalboard-os/setlist.yaml)
         fi
-        "$SIM_BIN" --jack --web 0.0.0.0:3001 $CONFIG_ARG &
+        "$SIM_BIN" --jack --web 0.0.0.0:3001 "${CONFIG_ARGS[@]}" &
         sleep 1
         # Connect simulator MIDI output to bridge MIDI input
         jack_connect pedalboard-sim:midi_out pedalboard-bridge:midi_in 2>/dev/null && \
