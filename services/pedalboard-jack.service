@@ -5,6 +5,9 @@ After=sound.target
 [Service]
 Type=simple
 User=laenzi
+# limits.d only applies to login sessions, so services need their own limits.
+LimitRTPRIO=95
+LimitMEMLOCK=infinity
 EnvironmentFile=/etc/pedalboard/env
 Environment=JACK_NO_AUDIO_RESERVATION=1
 ExecStartPre=-/bin/sh -c '/usr/bin/amixer -c $AUDIO_CARD set "Auto Mute" off'

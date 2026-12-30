@@ -6,6 +6,9 @@ Wants=pedalboard-jack.service
 [Service]
 Type=simple
 User=laenzi
+# limits.d only applies to login sessions, so services need their own limits.
+LimitRTPRIO=95
+LimitMEMLOCK=infinity
 ExecStart=/usr/local/bin/mod-host -n -p 5555 -f 5556
 Restart=always
 RestartSec=2
