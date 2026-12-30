@@ -30,6 +30,9 @@ case "$1" in
         # Fix ownership of runtime data directory now that user exists.
         chown "$PEDALBOARD_USER:$PEDALBOARD_GROUP" /var/lib/pedalboard
 
+        # Mount point for the RP2040 bootloader drive (firmware flashing via the bridge).
+        install -d -m 755 /mnt/uf2
+
         # Install MOD UI favorites if MOD UI is present and not already configured.
         if [ -d /opt/mod-ui/data ]; then
             if [ ! -f /opt/mod-ui/data/favorites.json ] || \

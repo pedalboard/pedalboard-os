@@ -1,0 +1,11 @@
+# Commands pedalboard-bridge runs as root. Keep in sync with the bridge:
+# sudo compares the arguments exactly.
+
+# Firmware flashing (src/flash.rs): only the RP2040 bootloader drive.
+pedalboard ALL=(root) NOPASSWD: /usr/bin/mount -t vfat -o uid\=pedalboard\,gid\=pedalboard\,nosuid\,nodev\,noexec /dev/disk/by-label/RPI-RP2 /mnt/uf2
+pedalboard ALL=(root) NOPASSWD: /usr/bin/umount /mnt/uf2
+
+# Switching between gig and studio mode (src/mode.rs, src/main.rs).
+pedalboard ALL=(root) NOPASSWD: /usr/bin/systemctl isolate pedalboard-gig.target
+pedalboard ALL=(root) NOPASSWD: /usr/bin/systemctl isolate pedalboard-dev.target
+pedalboard ALL=(root) NOPASSWD: /usr/bin/rm -f /etc/nologin /run/nologin
