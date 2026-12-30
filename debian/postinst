@@ -54,6 +54,35 @@ case "$1" in
             fi
         done
 
+        # Unit files in /etc/systemd/system replace the ones from this package, so
+        # updates have no effect. They may be local changes: warn, don't remove.
+        overrides=""
+        for unit in \
+            pedalboard-jack.service \
+            pedalboard-modhost.service \
+            pedalboard-modui.service \
+            pedalboard-bridge.service \
+            pedalboard-dev.target \
+            pedalboard-gig.target; do
+            file="/etc/systemd/system/$unit"
+            # A symlink is an alias or a masked unit, not an old copy.
+            if [ -f "$file" ] && [ ! -L "$file" ]; then
+                overrides="$overrides $unit"
+            fi
+        done
+        if [ -n "$overrides" ]; then
+            {
+                echo "WARNING: these files in /etc/systemd/system are used instead of the packaged ones:"
+                for unit in $overrides; do
+                    echo "  $unit"
+                done
+                echo "Unless you changed them on purpose, move them away and then run:"
+                echo "  sudo systemctl daemon-reload"
+                echo "  sudo systemctl reenable pedalboard-jack pedalboard-modhost pedalboard-bridge pedalboard-modui"
+                echo "  sudo reboot"
+            } >&2
+        fi
+
         # Reload systemd and udev.
         systemctl daemon-reload || true
         udevadm control --reload-rules || true
