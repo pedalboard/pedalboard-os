@@ -24,6 +24,9 @@ jobs:
           apt-get install -y --no-install-recommends \
             build-essential debhelper devscripts dpkg-dev
 
+      - name: Test MOD UI data preparation
+        run: tests/modui-data.sh
+
       - name: Build .deb
         run: dpkg-buildpackage -us -uc -b
 

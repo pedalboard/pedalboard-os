@@ -33,16 +33,6 @@ case "$1" in
         # Mount point for the RP2040 bootloader drive (firmware flashing via the bridge).
         install -d -m 755 /mnt/uf2
 
-        # Install MOD UI favorites if MOD UI is present and not already configured.
-        if [ -d /opt/mod-ui/data ]; then
-            if [ ! -f /opt/mod-ui/data/favorites.json ] || \
-               [ "$(cat /opt/mod-ui/data/favorites.json 2>/dev/null)" = "[]" ]; then
-                cp /etc/pedalboard/mod-favorites.json /opt/mod-ui/data/favorites.json
-                chown "$PEDALBOARD_USER:$PEDALBOARD_GROUP" /opt/mod-ui/data/favorites.json \
-                    2>/dev/null || true
-            fi
-        fi
-
         # Substitute pedalboard user into service files.
         for svc in \
             /lib/systemd/system/pedalboard-jack.service \
