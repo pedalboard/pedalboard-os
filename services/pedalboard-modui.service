@@ -9,8 +9,11 @@ Environment=MOD_DEV_ENVIRONMENT=0
 Environment=MOD_DEV_HMI=1
 Environment=MOD_DEV_HOST=0
 Environment=MOD_HOST_PORT=5555
-Environment=MOD_DATA_DIR=/opt/mod-ui/data
+Environment=MOD_DATA_DIR=/var/lib/pedalboard/mod-ui/data
+Environment=MOD_USER_PEDALBOARDS_DIR=/var/lib/pedalboard/mod-ui/pedalboards
 WorkingDirectory=/opt/mod-ui
+# '+': runs as root, to copy data from the folders used before.
+ExecStartPre=+/usr/lib/pedalboard/prepare-modui-data.sh
 ExecStart=/usr/bin/python3 server.py
 Restart=on-failure
 RestartSec=2

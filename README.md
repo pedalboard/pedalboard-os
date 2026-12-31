@@ -92,6 +92,11 @@ curl -X POST http://192.168.1.166:8080/mode?set=studio
 
 `/etc/pedalboard/env` is a conffile — preserved on package upgrades.
 
+MOD UI keeps its data and pedalboards in `/var/lib/pedalboard/mod-ui/`. On the first
+start, the service copies existing ones from `/opt/mod-ui/data` and from `~/.pedalboards`
+of the user who owns that folder. The originals stay in place.
+Purging the package (`dpkg --purge`) deletes `/var/lib/pedalboard`.
+
 ## Local development
 
 ```bash

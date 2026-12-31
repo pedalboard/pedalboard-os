@@ -7,3 +7,6 @@ override_dh_auto_build:
 
 # No make install — files are placed via debian/pedalboard-os.install.
 override_dh_auto_install:
+
+# 'make test' starts a container; CI runs the test script directly instead.
+override_dh_auto_test:

@@ -1,4 +1,4 @@
-.PHONY: install uninstall enable disable status help deps dev dev-down e2e curate harden
+.PHONY: install uninstall enable disable status help deps dev dev-down e2e test curate harden
 
 .DEFAULT_GOAL := help
 
@@ -8,6 +8,7 @@ CONFIG_DIR = /etc/pedalboard
 GITHUB_ORG     = pedalboard
 OS_REPO        = pedalboard-os
 BRIDGE_REPO    = pedalboard-bridge
+CONTAINER     ?= $(shell command -v podman || command -v docker)
 
 # ─── CM5 targets ───
 
@@ -103,6 +104,9 @@ dev-down: ## Stop local dev environment
 
 e2e: ## Run end-to-end audio routing tests
 	MODE=test MOD_HOST_TIMEOUT=2s docker compose -f dev/docker-compose.yml run --rm --build pedalboard /opt/pedalboard-os/tests/e2e-audio.sh
+
+test: ## Test the MOD UI data preparation (in a container)
+	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" docker.io/library/debian:bookworm /src/tests/modui-data.sh
 
 # ─── Hardening ───
 
