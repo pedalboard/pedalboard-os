@@ -9,6 +9,8 @@ After=ssh.service cron.service avahi-daemon.service systemd-timesyncd.service
 After=alsa-restore.service user.slice systemd-journal-flush.service
 After=apt-daily.service apt-daily-upgrade.service dpkg-db-backup.service
 After=logrotate.service man-db.service fstrim.service
+# The start mode is stored while the disk is writable.
+After=pedalboard-mode@gig.service pedalboard-mode@dev.service
 
 [Service]
 Type=oneshot

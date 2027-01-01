@@ -52,6 +52,7 @@ case "$1" in
             pedalboard-modhost.service \
             pedalboard-modui.service \
             pedalboard-bridge.service \
+            pedalboard-bridge.service.d/nologin-cleanup.conf \
             pedalboard-dev.target \
             pedalboard-gig.target; do
             file="/etc/systemd/system/$unit"
