@@ -1,0 +1,7 @@
+[Unit]
+Description=Start in pedalboard mode '%i' from now on
+
+[Service]
+Type=oneshot
+# Writes only when the mode has changed.
+ExecStart=/bin/sh -c '[ "$(readlink /etc/systemd/system/default.target)" = /lib/systemd/system/pedalboard-%i.target ] || ln -sfn /lib/systemd/system/pedalboard-%i.target /etc/systemd/system/default.target'

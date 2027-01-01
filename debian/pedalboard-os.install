@@ -5,6 +5,7 @@ services/pedalboard-bridge.service       lib/systemd/system/
 services/prepare-modui-data.sh           usr/lib/pedalboard/
 services/disk-mode.sh                    usr/lib/pedalboard/
 services/pedalboard-readonly.service     lib/systemd/system/
+services/pedalboard-mode@.service        lib/systemd/system/
 services/tune-audio.sh                   usr/lib/pedalboard/
 services/pedalboard-tuning.service       lib/systemd/system/
 services/pedalboard-gig.target           lib/systemd/system/

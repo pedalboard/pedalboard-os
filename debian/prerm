@@ -11,6 +11,11 @@ case "$1" in
             systemctl disable "${svc}.service" 2>/dev/null || true
         done
 
+        # Without our targets, the system couldn't start in the stored mode.
+        case "$(readlink /etc/systemd/system/default.target || true)" in
+            */pedalboard-*.target) systemctl set-default graphical.target || true ;;
+        esac
+
         systemctl daemon-reload || true
         ;;
 

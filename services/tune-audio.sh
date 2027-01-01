@@ -19,6 +19,11 @@ set_priority() { # name pattern, priority
 set_priority 'dw_axi_dmac|DMA IRQ' 90
 set_priority 'dwc2|1000480000[.]usb' 60
 
+for file in "$CPUFREQ"/policy*/scaling_governor; do
+    [ -e "$file" ] || continue
+    echo performance > "$file" || echo "CPU governor not changed" >&2
+done
+
 # 0 means no limit. The kernel uses the nearest clock the CPU supports.
 if [ "$CPU_MAX_MHZ" -gt 0 ]; then
     for file in "$CPUFREQ"/policy*/scaling_max_freq; do

@@ -114,6 +114,8 @@ pedalboard-cli mode gig
 pedalboard-cli mode studio
 ```
 
+The pedalboard starts in the mode it was last used in.
+
 In gig mode the disk is read-only, so the power can be cut without a shutdown. If a program
 keeps writing to the disk, gig mode still works, but the disk stays writable. To check:
 
