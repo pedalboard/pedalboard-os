@@ -8,17 +8,46 @@ ROOT=$(mktemp -d)
 chmod 755 "$ROOT"
 export OLD_DATA="$ROOT/old/data" FAVORITES="$ROOT/default-favorites.json"
 export MOD_DATA_DIR="$ROOT/new/mod-ui/data" MOD_USER_PEDALBOARDS_DIR="$ROOT/new/mod-ui/pedalboards"
+export MOD_USER_FILES_DIR="$ROOT/new/user-files" MODELS="$ROOT/models"
 
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 getent passwd pedalboard >/dev/null || useradd --system --user-group pedalboard
 useradd --create-home --home-dir "$ROOT/home" olduser
 echo '["default"]' > "$FAVORITES"
+mkdir "$MODELS"
+echo clean > "$MODELS/clean.json"
+echo lead > "$MODELS/lead one.aidax"
 
 echo "=== Fresh install ==="
 "$SCRIPT"
 [ "$(cat "$MOD_DATA_DIR/favorites.json")" = '["default"]' ] || fail "default favorites missing"
 runuser -u pedalboard -- touch "$MOD_DATA_DIR/x" "$MOD_USER_PEDALBOARDS_DIR/x" || fail "not writable"
+amps="$MOD_USER_FILES_DIR/Aida DSP Models"
+[ "$(runuser -u pedalboard -- cat "$amps/clean.json" "$amps/lead one.aidax")" = "$(printf 'clean\nlead')" ] || fail "amp models missing"
+runuser -u pedalboard -- touch "$MOD_USER_FILES_DIR/Speaker Cabinets IRs/x" || fail "cabinets not writable"
+
+echo "=== Amp models change ==="
+echo mine > "$amps/own.json"
+ln -s /nowhere "$amps/own-link.json"
+rm "$amps/clean.json"
+echo "my clean" > "$amps/clean.json"
+rm "$MODELS/lead one.aidax"
+echo new > "$MODELS/new.json"
+"$SCRIPT"
+"$SCRIPT"
+[ "$(cat "$amps/own.json" "$amps/clean.json")" = "$(printf 'mine\nmy clean')" ] || fail "own models changed"
+[ "$(cat "$MODELS/clean.json")" = clean ] || fail "installed model changed"
+[ -L "$amps/own-link.json" ] || fail "own link removed"
+[ ! -L "$amps/lead one.aidax" ] || fail "link to a removed model left"
+[ "$(cat "$amps/new.json")" = new ] || fail "new model missing"
+
+echo "=== No installed models ==="
+mv "$MODELS" "$MODELS.away"
+rm -rf "$ROOT/new"
+"$SCRIPT"
+[ -z "$(ls -A "$amps")" ] || fail "unexpected amp models"
+mv "$MODELS.away" "$MODELS"
 
 echo "=== Existing data ==="
 rm -rf "$ROOT/new"

@@ -174,6 +174,17 @@ start, the service copies existing ones from `/opt/mod-ui/data` and from `~/.ped
 of the user who owns that folder. The originals stay in place.
 Purging the package (`dpkg --purge`) deletes `/var/lib/pedalboard`.
 
+The amp models can be selected in the settings of AIDA-X in MOD UI. To add your own amp
+models (`.json`, `.aidax`) or speaker cabinets (`.wav`), copy them to the CM5 and then:
+
+```bash
+cd /var/lib/pedalboard/user-files                       # run as root: sudo -i
+install -m 644 /home/me/my-amp.json "Aida DSP Models/"
+install -m 644 /home/me/my-cab.wav "Speaker Cabinets IRs/"
+```
+
+A selection in MOD UI only applies in studio mode. Gig mode uses `audio-rig.yaml`.
+
 ## Local development
 
 ```bash
