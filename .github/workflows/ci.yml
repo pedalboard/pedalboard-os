@@ -77,6 +77,6 @@ jobs:
         run: |
           assets=$(gh release view latest --json assets -q '.assets[].name')
           grep -qxF "$DEB" <<< "$assets"
-          grep '\.deb$' <<< "$assets" | grep -vxF "$DEB" | while read -r old; do
+          grep '^pedalboard-os_.*\.deb$' <<< "$assets" | grep -vxF "$DEB" | while read -r old; do
             gh release delete-asset latest "$old" --yes
           done

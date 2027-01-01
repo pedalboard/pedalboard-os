@@ -10,22 +10,24 @@ Package: pedalboard-os
 Architecture: all
 Depends: ${misc:Depends},
  pedalboard-bridge,
+ pedalboard-mod-host,
  jackd2,
  adduser,
  sudo,
  systemd,
  calf-plugins,
  guitarix-lv2
-Recommends: mod-host, aida-x
+Recommends: aida-x
 Description: Pedalboard OS — systemd services and configuration for CM5
  Installs and manages all systemd units, systemd targets, udev rules,
  runtime configuration, and audio rig preset for the pedalboard audio
  system running on a Compute Module 5.
  .
  Depends on pedalboard-bridge for the JACK MIDI + audio switching service,
+ pedalboard-mod-host to run the audio plugins,
  calf-plugins and guitarix-lv2 for the default audio rig. Neural amp
  modeling needs aida-x, from the KXStudio repository or installed by hand.
- Run 'make deps' first to add the KXStudio repository and install mod-host.
+ Run 'make deps' first to add the KXStudio repository.
  .
  Includes gig mode (pedalboard-gig.target) and studio mode
  (pedalboard-dev.target) for switching between minimal audio-only

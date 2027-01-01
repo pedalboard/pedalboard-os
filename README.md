@@ -20,7 +20,7 @@ cd ~/projects/pedalboard-os
 make deps
 ```
 
-This installs JACK, mod-host (built from source), calf-plugins, guitarix-lv2,
+This installs JACK, calf-plugins, guitarix-lv2, MOD UI,
 and AIDA-X via the [KXStudio repository](https://kx.studio/Repositories).
 
 ### 2. Deploy latest release
@@ -32,6 +32,7 @@ make deploy
 This downloads and installs:
 - `pedalboard-os.deb` — systemd units, udev rules, config files, AIDA-X models
 - `pedalboard-bridge` — the Rust JACK MIDI + audio switching service (arm64 binary)
+- `pedalboard-mod-host` — runs the audio plugins (arm64 binary)
 
 ### 3. Limit the time at full clock (CM5)
 
@@ -60,13 +61,14 @@ installs them, and restarts the bridge service.
 
 ## Packages
 
-We build two Debian packages. CI builds them for every pull request, and every merge to
+We build three Debian packages. CI builds them for pull requests, and every merge to
 `main` updates the `latest` release that `make deploy` installs.
 
 | Package | Contents | Repository |
 |---------|----------|------------|
 | `pedalboard-os` (all) | systemd units, gig and studio mode, udev rules, configuration, rig, amp models | this one |
 | `pedalboard-bridge` (arm64) | The bridge binary | [pedalboard-bridge](https://github.com/pedalboard/pedalboard-bridge) |
+| `pedalboard-mod-host` (arm64) | Unofficial, unmodified build of [mod-host](https://github.com/mod-audio/mod-host) (GPL-3.0-or-later). The source is in the same release | this one, `mod-host/` |
 
 Everything else comes from `make deps`:
 
@@ -74,10 +76,9 @@ Everything else comes from `make deps`:
 |----------|--------|
 | JACK, Calf, Guitarix | Debian |
 | AIDA-X | KXStudio |
-| mod-host | Built from the current source, not packaged yet ([#11](https://github.com/pedalboard/pedalboard-os/issues/11)) |
 | MOD UI | git checkout in `/opt/mod-ui` |
 
-Every build has its own version: the version in `debian/changelog`, the commit date (UTC) and the
+Every build of `pedalboard-os` and `pedalboard-bridge` has its own version: the version in `debian/changelog`, the commit date (UTC) and the
 commit, e.g. `1.0.0+git20270101.184700.a2164d4`. To see what is installed:
 
 ```bash
@@ -99,6 +100,12 @@ gh run download <run-id> -n pedalboard-bridge-arm64 -R pedalboard/pedalboard-bri
 
 Copy the `.deb` to the CM5, install it with `sudo dpkg -i <file>.deb` and reboot.
 `make deploy` returns to the latest release.
+
+### Update mod-host
+
+The package is pinned to one tested version. To change it, set `COMMIT` in `mod-host/build.sh`, add
+the new version to `mod-host/debian/changelog` and run `make build-mod-host`. CI builds the package
+only if something in `mod-host/` changes.
 
 ## Services
 
