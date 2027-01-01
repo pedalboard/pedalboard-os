@@ -73,6 +73,13 @@ case "$1" in
             } >&2
         fi
 
+        # Gig mode makes the disk read-only, so /tmp has to be in memory. Debian 12
+        # has the unit only as an example. Takes effect after a reboot.
+        if [ ! -e /lib/systemd/system/tmp.mount ] && [ ! -e /etc/systemd/system/tmp.mount ] \
+            && [ -e /usr/share/systemd/tmp.mount ]; then
+            cp /usr/share/systemd/tmp.mount /etc/systemd/system/tmp.mount
+        fi
+
         # Reload systemd and udev.
         systemctl daemon-reload || true
         udevadm control --reload-rules || true
@@ -83,6 +90,7 @@ case "$1" in
         systemctl enable pedalboard-modhost.service || true
         systemctl enable pedalboard-bridge.service || true
         systemctl enable pedalboard-modui.service || true
+        systemctl enable tmp.mount || true
 
         # Restart services to pick up any changes (group membership, config).
         if systemctl is-active pedalboard-jack.service > /dev/null 2>&1; then

@@ -1,0 +1,17 @@
+[Unit]
+Description=Pedalboard read-only disk (active: the power can be cut)
+# The presets for the amp models are written to /tmp, which has to be in memory.
+ConditionPathIsMountPoint=/tmp
+# Entering gig mode: these write to the disk when they stop, so they stop first.
+# Returning to studio mode: the disk is writable before they start.
+After=pedalboard-modui.service NetworkManager.service wpa_supplicant.service
+After=ssh.service cron.service avahi-daemon.service systemd-timesyncd.service
+After=alsa-restore.service user.slice systemd-journal-flush.service
+After=apt-daily.service apt-daily-upgrade.service dpkg-db-backup.service
+After=logrotate.service man-db.service fstrim.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/pedalboard/disk-mode.sh ro
+ExecStop=/usr/lib/pedalboard/disk-mode.sh rw
