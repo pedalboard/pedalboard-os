@@ -1,6 +1,6 @@
 [Unit]
 Description=Pedalboard Bridge (JACK MIDI + Audio Switching)
-After=pedalboard-modhost.service
+After=pedalboard-jack.service pedalboard-modhost.service
 Wants=pedalboard-jack.service pedalboard-modhost.service
 
 [Service]

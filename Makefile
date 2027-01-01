@@ -105,8 +105,9 @@ dev-down: ## Stop local dev environment
 e2e: ## Run end-to-end audio routing tests
 	MODE=test MOD_HOST_TIMEOUT=2s docker compose -f dev/docker-compose.yml run --rm --build pedalboard /opt/pedalboard-os/tests/e2e-audio.sh
 
-test: ## Test the MOD UI data preparation (in a container)
-	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" docker.io/library/debian:bookworm /src/tests/modui-data.sh
+test: ## Test the service scripts (in a container)
+	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" docker.io/library/debian:bookworm \
+		sh -c '/src/tests/modui-data.sh && /src/tests/wait-for-sound-card.sh'
 
 # ─── Hardening ───
 
