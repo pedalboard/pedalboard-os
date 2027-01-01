@@ -2,3 +2,4 @@ images/
 
 # fetched during deb build
 bridge/
+dist/

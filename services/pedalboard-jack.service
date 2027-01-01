@@ -1,6 +1,9 @@
 [Unit]
 Description=Pedalboard JACK Audio Server
 After=sound.target
+# sound.target is reached with the first card, so the first start can fail. Keep
+# trying until the card is there.
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -27,7 +30,7 @@ ExecStartPost=/bin/sh -c 'sleep 0.5 && \
   jack_alias system:playback_1 "OUT L" && \
   jack_alias system:playback_2 "OUT R"'
 Restart=always
-RestartSec=2
+RestartSec=500ms
 
 [Install]
 WantedBy=multi-user.target

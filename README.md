@@ -49,6 +49,44 @@ cd ~/projects/pedalboard-os && git pull && make deploy
 One command — downloads the latest release of both the OS config and bridge binary,
 installs them, and restarts the bridge service.
 
+## Packages
+
+We build two Debian packages. CI builds them for every pull request, and every merge to
+`main` updates the `latest` release that `make deploy` installs.
+
+| Package | Contents | Repository |
+|---------|----------|------------|
+| `pedalboard-os` (all) | systemd units, gig and studio mode, udev rules, configuration, rig, amp models | this one |
+| `pedalboard-bridge` (arm64) | The bridge binary | [pedalboard-bridge](https://github.com/pedalboard/pedalboard-bridge) |
+
+Everything else comes from `make deps`:
+
+| Software | Source |
+|----------|--------|
+| JACK, Calf, Guitarix | Debian |
+| AIDA-X | KXStudio |
+| mod-host | Built from the current source, not packaged yet ([#11](https://github.com/pedalboard/pedalboard-os/issues/11)) |
+| MOD UI | git checkout in `/opt/mod-ui` |
+
+Both packages always have version `1.0.0`. `/usr/bin/pedalboard-bridge --version` shows the
+commit of the bridge; there is no such check for `pedalboard-os` yet.
+
+### Build and test a package
+
+```bash
+make build    # builds dist/pedalboard-os_*.deb in a container (podman or docker)
+```
+
+To get the package of a pull request, find its run with `gh run list` and download it:
+
+```bash
+gh run download <run-id> -n pedalboard-os-deb                                       # pedalboard-os
+gh run download <run-id> -n pedalboard-bridge-arm64 -R pedalboard/pedalboard-bridge # bridge
+```
+
+Copy the `.deb` to the CM5, install it with `sudo dpkg -i <file>.deb` and reboot.
+`make deploy` returns to the latest release.
+
 ## Services
 
 | Service | Description |

@@ -2,6 +2,9 @@
 Description=Pedalboard mod-host (LV2 Plugin Host)
 After=pedalboard-jack.service
 Wants=pedalboard-jack.service
+# mod-host keeps running without sound when JACK stops: restart it with JACK.
+PartOf=pedalboard-jack.service
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
