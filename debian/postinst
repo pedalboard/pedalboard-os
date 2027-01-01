@@ -86,6 +86,9 @@ case "$1" in
         udevadm control --reload-rules || true
         udevadm trigger --subsystem-match=usb || true
 
+        # Apply now, not only after a reboot.
+        sysctl -q -p /usr/lib/sysctl.d/60-pedalboard.conf || true
+
         # Enable services (but not targets — targets can't be enabled).
         systemctl enable pedalboard-jack.service || true
         systemctl enable pedalboard-modhost.service || true
