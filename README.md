@@ -33,7 +33,16 @@ This downloads and installs:
 - `pedalboard-os.deb` — systemd units, udev rules, config files, AIDA-X models
 - `pedalboard-bridge` — the Rust JACK MIDI + audio switching service (arm64 binary)
 
-### 3. Enable and start
+### 3. Limit the time at full clock (CM5)
+
+```bash
+echo 'initial_turbo=10' | sudo tee -a /boot/firmware/config.txt
+```
+
+By default, the CPU runs at full clock for 60 seconds after power-on. It gets hot, and the
+clock changes when you may already be playing. The rig is loaded after about 5 seconds.
+
+### 4. Enable and start
 
 ```bash
 make enable
@@ -146,6 +155,8 @@ curl -X POST http://192.168.1.166:8080/mode?set=studio
 
 `CPU_MAX_MHZ` limits the CPU clock to keep the compute module cool (default 1500, 0 for no
 limit). At full clock a CM5 without a heat sink reaches 86 °C and slows itself down.
+The Raspberry Pi firmware ignores this limit for the first 60 seconds after power-on. See
+[step 3 of the installation](#3-limit-the-time-at-full-clock-cm5) to shorten that.
 
 MOD UI keeps its data and pedalboards in `/var/lib/pedalboard/mod-ui/`. On the first
 start, the service copies existing ones from `/opt/mod-ui/data` and from `~/.pedalboards`
