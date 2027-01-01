@@ -1,6 +1,20 @@
 #!/usr/bin/make -f
+
+# Every build gets its own version, e.g. 1.0.0+git20270101.184700.a2164d4:
+# changelog version, commit date (UTC) and commit. CI sets GIT_COMMIT for pull
+# requests, where HEAD is a temporary merge commit. "+dev": uncommitted changes.
+GIT := git -c safe.directory='*'
+BASE := $(shell dpkg-parsechangelog -S Version)
+DATE := $(shell TZ=UTC $(GIT) log -1 --date=format-local:%Y%m%d.%H%M%S --format=%cd)
+COMMIT := $(shell echo "$${GIT_COMMIT:-$$($(GIT) rev-parse HEAD)}" | cut -c1-7)
+DIRTY := $(shell $(GIT) diff --quiet HEAD || echo +dev)
+
 %:
 	dh $@
+
+override_dh_gencontrol:
+	$(if $(and $(DATE),$(COMMIT)),,$(error cannot read the version from git))
+	dh_gencontrol -- -v$(BASE)+git$(DATE).$(COMMIT)$(DIRTY)
 
 # No build step — this is a configuration-only package.
 override_dh_auto_build:

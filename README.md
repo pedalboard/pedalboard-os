@@ -77,8 +77,12 @@ Everything else comes from `make deps`:
 | mod-host | Built from the current source, not packaged yet ([#11](https://github.com/pedalboard/pedalboard-os/issues/11)) |
 | MOD UI | git checkout in `/opt/mod-ui` |
 
-Both packages always have version `1.0.0`. `/usr/bin/pedalboard-bridge --version` shows the
-commit of the bridge; there is no such check for `pedalboard-os` yet.
+Every build has its own version: the version in `debian/changelog`, the commit date (UTC) and the
+commit, e.g. `1.0.0+git20270101.184700.a2164d4`. To see what is installed:
+
+```bash
+dpkg -l 'pedalboard-*'
+```
 
 ### Build and test a package
 
