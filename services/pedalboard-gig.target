@@ -3,6 +3,8 @@ Description=Pedalboard Gig Mode (minimal audio-only runtime)
 Documentation=https://github.com/pedalboard/pedalboard-os/issues/8
 Requires=pedalboard-jack.service pedalboard-modhost.service pedalboard-bridge.service
 After=pedalboard-jack.service pedalboard-modhost.service pedalboard-bridge.service
+# Not required: without it, gig mode works, but the power must not be cut.
+Wants=pedalboard-readonly.service
 AllowIsolate=yes
 # Isolate doesn't stop user sessions, and sysinit.target wants the time sync.
 Conflicts=user.slice systemd-timesyncd.service

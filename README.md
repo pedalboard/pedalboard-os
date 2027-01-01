@@ -91,6 +91,7 @@ Copy the `.deb` to the CM5, install it with `sudo dpkg -i <file>.deb` and reboot
 
 | Service | Description |
 |---------|-------------|
+| `pedalboard-readonly` | Makes the disk read-only in gig mode. Active: the power can be cut |
 | `pedalboard-tuning` | Limits the CPU clock and sets the audio priorities before JACK starts |
 | `pedalboard-jack` | JACK audio+MIDI server (48kHz, 64 frames) |
 | `pedalboard-modhost` | mod-host LV2 plugin host |
@@ -113,7 +114,17 @@ pedalboard-cli mode gig
 pedalboard-cli mode studio
 ```
 
-Or directly via HTTP (works even when WiFi is down in gig mode, use IP):
+In gig mode the disk is read-only, so the power can be cut without a shutdown. If a program
+keeps writing to the disk, gig mode still works, but the disk stays writable. To check:
+
+```bash
+systemctl is-active pedalboard-readonly   # active: the power can be cut
+```
+
+In studio mode, shut down before cutting the power. `/tmp` has to be in memory for this. The
+package sets that up, and it takes effect after a reboot.
+
+Or switch directly via HTTP (works even when WiFi is down in gig mode, use IP):
 
 ```bash
 curl -X POST http://192.168.1.166:8080/mode?set=studio
