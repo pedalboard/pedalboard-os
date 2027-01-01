@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Only the compiler flags of mod-host, as when it is built by hand. The defaults
+# of Debian would add checks to the audio code.
+override_dh_auto_build:
+	env -u CFLAGS -u CPPFLAGS -u LDFLAGS $(MAKE) -j$(shell nproc) PREFIX=/usr
+
+override_dh_auto_install:
+	env -u CFLAGS -u CPPFLAGS -u LDFLAGS $(MAKE) PREFIX=/usr DESTDIR=$(CURDIR)/debian/pedalboard-mod-host install
+
+# 'make clean' would delete src/info.h, which needs the git repository.
+override_dh_auto_clean:
+
+# The tests need a running JACK server and plugins.
+override_dh_auto_test:

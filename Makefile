@@ -1,4 +1,4 @@
-.PHONY: build install uninstall enable disable status help deps dev dev-down e2e test curate harden
+.PHONY: build build-mod-host install uninstall enable disable status help deps dev dev-down e2e test curate harden
 
 .DEFAULT_GOAL := help
 
@@ -12,10 +12,10 @@ CONTAINER     ?= $(shell command -v podman || command -v docker)
 
 # ─── CM5 targets ───
 
-deps: ## Install all audio dependencies (JACK, mod-host, plugins, AIDA-X)
+deps: ## Install all audio dependencies (JACK, plugins, AIDA-X, MOD UI)
 	sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
 	sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq pulseaudio pulseaudio-utils 2>/dev/null || true
-	sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq jackd2 liblilv-dev libreadline-dev libfftw3-dev libjack-jackd2-dev lilv-utils
+	sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq jackd2 liblilv-dev libjack-jackd2-dev lilv-utils
 	@echo "Installing LV2 plugins (curated for guitar pedalboard)..."
 	sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq calf-plugins guitarix-lv2 x42-plugins
 	@echo "Adding KXStudio repository for AIDA-X..."
@@ -28,8 +28,6 @@ deps: ## Install all audio dependencies (JACK, mod-host, plugins, AIDA-X)
 	@echo "Installing MOD UI dependencies..."
 	sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 python3-pip python3-pil python3-numpy
 	sudo pip3 install --break-system-packages 'tornado==4.5.3'
-	@echo "Building mod-host from source..."
-	cd /tmp && rm -rf mod-host && git clone https://github.com/mod-audio/mod-host.git && cd mod-host && make -j$$(nproc) && sudo make install
 	@echo "Installing MOD UI..."
 	@if [ ! -d /opt/mod-ui ]; then \
 		sudo git clone --depth 1 https://github.com/mod-audio/mod-ui.git /opt/mod-ui; \
@@ -57,7 +55,7 @@ uninstall: ## Remove services and configuration
 	sudo dpkg -r pedalboard-os || true
 	@echo "Services removed. Config left in $(CONFIG_DIR)."
 
-deploy: ## Download and install latest release (OS config + bridge)
+deploy: ## Download and install latest release (OS config, bridge, mod-host)
 	@echo "Deploying latest pedalboard release..."
 	@# Install pedalboard-bridge .deb
 	@BRIDGE_DEB_URL=$$(curl -sf "https://api.github.com/repos/$(GITHUB_ORG)/$(BRIDGE_REPO)/releases/tags/latest" \
@@ -71,6 +69,17 @@ deploy: ## Download and install latest release (OS config + bridge)
 	sudo systemctl stop pedalboard-bridge 2>/dev/null || true && \
 	sudo dpkg -i /tmp/pedalboard-bridge.deb && \
 	rm -f /tmp/pedalboard-bridge.deb
+	@# Install pedalboard-mod-host .deb, with apt because of its libraries
+	@MOD_HOST_DEB_URL=$$(curl -sf "https://api.github.com/repos/$(GITHUB_ORG)/$(OS_REPO)/releases/tags/latest" \
+		| grep -o '"browser_download_url": *"[^"]*/pedalboard-mod-host_[^"]*_arm64\.deb"' \
+		| grep -o 'https://[^"]*' | tail -1) && \
+	if [ -z "$$MOD_HOST_DEB_URL" ]; then \
+		echo "Error: could not find the mod-host .deb in latest release of $(OS_REPO)" >&2; exit 1; \
+	fi && \
+	echo "  Installing $$MOD_HOST_DEB_URL" && \
+	curl -sL "$$MOD_HOST_DEB_URL" -o /tmp/pedalboard-mod-host.deb && \
+	sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /tmp/pedalboard-mod-host.deb && \
+	rm -f /tmp/pedalboard-mod-host.deb
 	@# Install pedalboard-os .deb
 	@OS_DEB_URL=$$(curl -sf "https://api.github.com/repos/$(GITHUB_ORG)/$(OS_REPO)/releases/tags/latest" \
 		| grep -o '"browser_download_url": *"[^"]*_all\.deb"' \
@@ -113,6 +122,14 @@ build: ## Build the pedalboard-os .deb into dist/ (in a container)
 		mkdir /build; cp -r /src /build/src; cd /build/src; \
 		dpkg-buildpackage -us -uc -b; \
 		cp /build/pedalboard-os_*.deb /dist/'
+
+build-mod-host: ## Build the pedalboard-mod-host .deb for this computer into dist/ (in a container)
+	mkdir -p dist
+	$(CONTAINER) run --rm -v "$(CURDIR)/mod-host:/src:ro" -v "$(CURDIR)/dist:/dist" docker.io/library/debian:bookworm sh -ec '\
+		apt-get update -qq; \
+		apt-get install -y -qq --no-install-recommends build-essential ca-certificates devscripts equivs git >/dev/null 2>&1; \
+		mk-build-deps -i -r -t "apt-get -y -qq --no-install-recommends" /src/debian/control >/dev/null 2>&1; \
+		/src/build.sh /dist'
 
 test: ## Test the MOD UI data preparation (in a container)
 	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" docker.io/library/debian:bookworm /src/tests/modui-data.sh

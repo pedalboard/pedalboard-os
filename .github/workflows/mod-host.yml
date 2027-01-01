@@ -1,0 +1,72 @@
+name: mod-host
+on:
+  push:
+    branches: [main]
+    paths: ["mod-host/**", ".github/workflows/mod-host.yml"]
+  pull_request:
+    paths: ["mod-host/**", ".github/workflows/mod-host.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: debian:bookworm
+      env:
+        HOME: /root
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates devscripts equivs git
+
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: mk-build-deps -i -r -t "apt-get -y --no-install-recommends" mod-host/debian/control
+
+      - name: Build .deb
+        run: mod-host/build.sh dist
+
+      - name: Test the installed package
+        run: |
+          apt-get install -y --no-install-recommends ./dist/pedalboard-mod-host_*.deb jackd2 mda-lv2 python3
+          mod-host/test.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pedalboard-mod-host-arm64
+          path: dist/pedalboard-mod-host_*
+
+      # The source has to be available next to the binary (GPL)
+      - name: Publish rolling latest release (main branch)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest (main)
+          prerelease: true
+          files: dist/pedalboard-mod-host_*
+
+  clean-latest:
+    # Each version has its own file names, so the previous files must be removed
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove older packages from the rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n '1s/.*(\(.*\)).*/\1/p' mod-host/debian/changelog)
+          assets=$(gh release view latest --json assets -q '.assets[].name')
+          grep -qF "pedalboard-mod-host_${version}_arm64.deb" <<< "$assets"
+          grep '^pedalboard-mod-host_' <<< "$assets" | grep -vF "_${version}_" | while read -r old; do
+            gh release delete-asset latest "$old" --yes
+          done

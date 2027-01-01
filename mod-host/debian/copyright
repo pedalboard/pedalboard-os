@@ -1,0 +1,103 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: mod-host
+Upstream-Contact: MOD Audio <https://mod.audio>
+Source: https://github.com/mod-audio/mod-host
+Comment:
+ Unofficial, unmodified build for pedalboard-os. The source of every published
+ package is next to it in the same release:
+ https://github.com/pedalboard/pedalboard-os/releases/tag/latest
+
+Files: *
+Copyright: MOD Audio UG and the contributors of mod-host
+License: GPL-3+
+
+Files: src/effects.c
+Copyright: MOD Audio UG and the contributors of mod-host
+ 2013 The Chromium OS Authors
+License: GPL-3+ and BSD-3-clause
+Comment: The code that turns off denormal numbers comes from Chromium OS.
+
+Files: src/rtmempool/*
+Copyright: 2006-2009 Nedko Arnaudov <nedko@arnaudov.name>
+ 2013-2016 Filipe Coelho <falktx@falktx.com>
+License: GPL-2+
+
+Files: src/mod-memset.h
+Copyright: 1991-2023 Free Software Foundation, Inc.
+License: LGPL-2.1+
+
+Files: src/lv2_evbuf.* src/symap.* src/worker.* src/zix/*
+Copyright: 2007-2012 David Robillard <http://drobilla.net>
+ 2023 MOD Audio UG
+License: ISC
+
+Files: src/lv2/control-input-port-change-request.h src/lv2/lv2-hmi.h src/lv2/mod-license.h
+Copyright: 2016-2023 Filipe Coelho <falktx@falktx.com>
+ 2016 Robin Gareus <robin@gareus.org>
+ 2016-2023 MOD Audio UG
+License: ISC
+
+Files: src/dsp/*
+Copyright: 2016 Sean Connelly (@velipso), https://sean.cm
+ 2021-2022 Jan Janssen <jan@moddevices.com>
+License: ISC
+Comment: The files name it "MIT License", but contain this text.
+
+Files: src/sha1/*
+Copyright: Wei Dai and other contributors
+License: public-domain
+ This code is public-domain - it is based on libcrypt
+ placed in the public domain by Wei Dai and other contributors.
+
+Files: debian/*
+Copyright: 2027 Christof Laenzlinger <christof@laenzlinger.ch>
+License: GPL-3+
+
+License: GPL-3+
+ The full text is in /usr/share/common-licenses/GPL-3 on Debian systems.
+
+License: GPL-2+
+ The full text is in /usr/share/common-licenses/GPL-2 on Debian systems.
+
+License: LGPL-2.1+
+ The full text is in /usr/share/common-licenses/LGPL-2.1 on Debian systems.
+
+License: ISC
+ Permission to use, copy, modify, and/or distribute this software for any
+ purpose with or without fee is hereby granted, provided that the above
+ copyright notice and this permission notice appear in all copies.
+ .
+ THIS SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+License: BSD-3-clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are
+ met:
+ .
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following disclaimer
+    in the documentation and/or other materials provided with the
+    distribution.
+  * Neither the name of Google Inc. nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

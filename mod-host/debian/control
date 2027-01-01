@@ -1,0 +1,26 @@
+Source: pedalboard-mod-host
+Section: sound
+Priority: optional
+Maintainer: Christof Laenzlinger <christof@laenzlinger.ch>
+Build-Depends: debhelper-compat (= 13),
+ libfftw3-dev,
+ libjack-jackd2-dev,
+ liblilv-dev,
+ libreadline-dev,
+ pkg-config,
+ python3:any
+Standards-Version: 4.6.2
+Homepage: https://github.com/mod-audio/mod-host
+
+Package: pedalboard-mod-host
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Provides: mod-host
+Conflicts: mod-host
+Replaces: mod-host
+Description: LV2 plugin host for JACK (unofficial package of mod-host)
+ mod-host loads LV2 audio plugins, connects them and lets other programs
+ control them over a socket. It runs the effects of the pedalboard.
+ .
+ This is an unmodified build of mod-host by MOD Audio. It is made for
+ pedalboard-os and is not an official package of MOD Audio.

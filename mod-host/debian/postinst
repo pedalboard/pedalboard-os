@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# The service comes from the pedalboard-os package, so debhelper doesn't restart it.
+# Does nothing if it isn't running, or while building an image.
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl try-restart pedalboard-modhost.service || true
+fi
+
+#DEBHELPER#
+
+exit 0
