@@ -1,6 +1,9 @@
 [Unit]
 Description=Pedalboard MOD UI (Audio Plugin Editor)
 After=pedalboard-modhost.service
+# MOD UI doesn't load its plugins again when mod-host restarts.
+PartOf=pedalboard-modhost.service
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple

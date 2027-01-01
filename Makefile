@@ -1,4 +1,4 @@
-.PHONY: install uninstall enable disable status help deps dev dev-down e2e test curate harden
+.PHONY: build install uninstall enable disable status help deps dev dev-down e2e test curate harden
 
 .DEFAULT_GOAL := help
 
@@ -104,6 +104,15 @@ dev-down: ## Stop local dev environment
 
 e2e: ## Run end-to-end audio routing tests
 	MODE=test MOD_HOST_TIMEOUT=2s docker compose -f dev/docker-compose.yml run --rm --build pedalboard /opt/pedalboard-os/tests/e2e-audio.sh
+
+build: ## Build the pedalboard-os .deb into dist/ (in a container)
+	mkdir -p dist
+	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" -v "$(CURDIR)/dist:/dist" docker.io/library/debian:bookworm sh -ec '\
+		apt-get update -qq; \
+		apt-get install -y -qq --no-install-recommends build-essential debhelper >/dev/null 2>&1; \
+		mkdir /build; cp -r /src /build/src; cd /build/src; \
+		dpkg-buildpackage -us -uc -b; \
+		cp /build/pedalboard-os_*.deb /dist/'
 
 test: ## Test the MOD UI data preparation (in a container)
 	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" docker.io/library/debian:bookworm /src/tests/modui-data.sh
