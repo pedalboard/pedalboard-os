@@ -62,7 +62,7 @@ deploy: ## Download and install latest release (OS config + bridge)
 	@# Install pedalboard-bridge .deb
 	@BRIDGE_DEB_URL=$$(curl -sf "https://api.github.com/repos/$(GITHUB_ORG)/$(BRIDGE_REPO)/releases/tags/latest" \
 		| grep -o '"browser_download_url": *"[^"]*_arm64\.deb"' \
-		| grep -o 'https://[^"]*') && \
+		| grep -o 'https://[^"]*' | tail -1) && \
 	if [ -z "$$BRIDGE_DEB_URL" ]; then \
 		echo "Error: could not find arm64 .deb in latest release of $(BRIDGE_REPO)" >&2; exit 1; \
 	fi && \
@@ -74,7 +74,7 @@ deploy: ## Download and install latest release (OS config + bridge)
 	@# Install pedalboard-os .deb
 	@OS_DEB_URL=$$(curl -sf "https://api.github.com/repos/$(GITHUB_ORG)/$(OS_REPO)/releases/tags/latest" \
 		| grep -o '"browser_download_url": *"[^"]*_all\.deb"' \
-		| grep -o 'https://[^"]*') && \
+		| grep -o 'https://[^"]*' | tail -1) && \
 	if [ -z "$$OS_DEB_URL" ]; then \
 		echo "Error: could not find .deb in latest release of $(OS_REPO)" >&2; exit 1; \
 	fi && \
@@ -109,7 +109,7 @@ build: ## Build the pedalboard-os .deb into dist/ (in a container)
 	mkdir -p dist
 	$(CONTAINER) run --rm -v "$(CURDIR):/src:ro" -v "$(CURDIR)/dist:/dist" docker.io/library/debian:bookworm sh -ec '\
 		apt-get update -qq; \
-		apt-get install -y -qq --no-install-recommends build-essential debhelper >/dev/null 2>&1; \
+		apt-get install -y -qq --no-install-recommends build-essential debhelper git >/dev/null 2>&1; \
 		mkdir /build; cp -r /src /build/src; cd /build/src; \
 		dpkg-buildpackage -us -uc -b; \
 		cp /build/pedalboard-os_*.deb /dist/'

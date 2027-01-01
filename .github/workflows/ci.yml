@@ -11,29 +11,36 @@ permissions:
 jobs:
   build-deb:
     runs-on: ubuntu-latest
+    outputs:
+      deb: ${{ steps.collect.outputs.deb }}
     container:
       image: debian:bookworm
       env:
         HOME: /root
     steps:
-      - uses: actions/checkout@v4
-
+      # Before the checkout, which needs git to create a repository
       - name: Install build dependencies
         run: |
           apt-get update -qq
           apt-get install -y --no-install-recommends \
-            build-essential debhelper devscripts dpkg-dev
+            build-essential ca-certificates debhelper devscripts dpkg-dev git
+
+      - uses: actions/checkout@v4
 
       - name: Test MOD UI data preparation
         run: tests/modui-data.sh
 
       - name: Build .deb
+        env:
+          GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dpkg-buildpackage -us -uc -b
 
       - name: Collect artifact
+        id: collect
         run: |
           mkdir -p dist
           mv ../pedalboard-os_*.deb dist/
+          echo "deb=$(basename dist/*.deb)" >> "$GITHUB_OUTPUT"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -55,3 +62,21 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/pedalboard-os_*.deb
+
+  clean-latest:
+    # Each build has its own file name, so the previous .deb must be removed
+    needs: build-deb
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove older packages from the rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEB: ${{ needs.build-deb.outputs.deb }}
+        run: |
+          assets=$(gh release view latest --json assets -q '.assets[].name')
+          grep -qxF "$DEB" <<< "$assets"
+          grep '\.deb$' <<< "$assets" | grep -vxF "$DEB" | while read -r old; do
+            gh release delete-asset latest "$old" --yes
+          done
