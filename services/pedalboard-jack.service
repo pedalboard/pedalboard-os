@@ -1,6 +1,9 @@
 [Unit]
 Description=Pedalboard JACK Audio Server
 After=sound.target
+# sound.target is reached with the first card, so the first start can fail. Keep
+# trying until the card is there.
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -10,8 +13,6 @@ LimitRTPRIO=95
 LimitMEMLOCK=infinity
 EnvironmentFile=/etc/pedalboard/env
 Environment=JACK_NO_AUDIO_RESERVATION=1
-# sound.target doesn't wait for this card, only for the first one.
-ExecStartPre=/usr/lib/pedalboard/wait-for-sound-card.sh ${AUDIO_CARD}
 ExecStartPre=-/bin/sh -c '/usr/bin/amixer -c $AUDIO_CARD set "Auto Mute" off'
 ExecStartPre=-/bin/sh -c '/usr/bin/amixer -c $AUDIO_CARD set "Auto Mute Mono" off'
 ExecStart=/bin/sh -c 'exec /usr/bin/jackd -d alsa -d hw:$AUDIO_CARD -r 48000 -p 64 -n 2 -i 2 -o 2 -X seq'
@@ -29,7 +30,7 @@ ExecStartPost=/bin/sh -c 'sleep 0.5 && \
   jack_alias system:playback_1 "OUT L" && \
   jack_alias system:playback_2 "OUT R"'
 Restart=always
-RestartSec=2
+RestartSec=500ms
 
 [Install]
 WantedBy=multi-user.target

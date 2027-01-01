@@ -27,9 +27,6 @@ jobs:
       - name: Test MOD UI data preparation
         run: tests/modui-data.sh
 
-      - name: Test waiting for the sound card
-        run: tests/wait-for-sound-card.sh
-
       - name: Build .deb
         run: dpkg-buildpackage -us -uc -b
 
