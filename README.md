@@ -91,6 +91,7 @@ Copy the `.deb` to the CM5, install it with `sudo dpkg -i <file>.deb` and reboot
 
 | Service | Description |
 |---------|-------------|
+| `pedalboard-tuning` | Limits the CPU clock and sets the audio priorities before JACK starts |
 | `pedalboard-jack` | JACK audio+MIDI server (48kHz, 64 frames) |
 | `pedalboard-modhost` | mod-host LV2 plugin host |
 | `pedalboard-bridge` | JACK MIDI + WebSocket + audio patch switching |
@@ -122,13 +123,16 @@ curl -X POST http://192.168.1.166:8080/mode?set=studio
 
 ```
 /etc/pedalboard/
-├── env                   # AUDIO_CARD, MIDI_MATCH, BRIDGE_PORT
+├── env                   # AUDIO_CARD, MIDI_MATCH, BRIDGE_PORT, CPU_MAX_MHZ
 ├── audio-patches.json    # Audio plugin chain configuration
 ├── mod-hardware-descriptor.json
 └── models/               # AIDA-X neural amp models (.json)
 ```
 
 `/etc/pedalboard/env` is a conffile — preserved on package upgrades.
+
+`CPU_MAX_MHZ` limits the CPU clock to keep the compute module cool (default 1500, 0 for no
+limit). At full clock a CM5 without a heat sink reaches 86 °C and slows itself down.
 
 MOD UI keeps its data and pedalboards in `/var/lib/pedalboard/mod-ui/`. On the first
 start, the service copies existing ones from `/opt/mod-ui/data` and from `~/.pedalboards`
