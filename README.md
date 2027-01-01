@@ -179,6 +179,25 @@ jack_lsp -c                        # JACK connections
 curl http://localhost:8080/        # bridge status
 ```
 
+## Serial console (CM5)
+
+The way in when there is no network, for example in gig mode. Needs a **3.3 V** USB serial
+adapter on J16 (3-pin header, not populated), 115200 baud:
+
+| J16 | Signal | Adapter |
+|---|---|---|
+| 1 | GND | GND |
+| 2 | GPIO 14, CM5 sends | RX |
+| 3 | GPIO 15, CM5 receives | TX |
+
+Don't connect the adapter's power pin.
+
+The console is only on J16 with a recent bootloader (seen with 2026-09-25). With the one
+from 2024-09-23, it was on the CM5's debug UART. Check with `readlink /dev/serial0`: it should be `ttyAMA0`.
+
+The RP2040 is on the same lines (JP1 and JP2, closed by default). SysRq is off, because
+interference on these lines can look like a SysRq command.
+
 ## License
 
 [GPL-3.0](LICENSE)
