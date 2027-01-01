@@ -4,6 +4,8 @@ Documentation=https://github.com/pedalboard/pedalboard-os/issues/8
 Requires=pedalboard-jack.service pedalboard-modhost.service pedalboard-bridge.service
 After=pedalboard-jack.service pedalboard-modhost.service pedalboard-bridge.service
 AllowIsolate=yes
+# Isolate doesn't stop user sessions, and sysinit.target wants the time sync.
+Conflicts=user.slice systemd-timesyncd.service
 
 # Gig mode keeps only audio-critical services running:
 #   - pedalboard-jack (JACK audio server)
@@ -12,4 +14,5 @@ AllowIsolate=yes
 #   - systemd (watchdog, service supervision)
 #   - udev (USB re-enumeration)
 #
-# Everything else is stopped via isolate (SSH, WiFi, avahi, cron, journald, getty, MOD UI).
+# Everything else is stopped via isolate (SSH, WiFi, avahi, cron, time sync, user
+# sessions, MOD UI). The system log and the login consoles keep running.

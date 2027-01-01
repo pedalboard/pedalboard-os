@@ -1,0 +1,9 @@
+[Unit]
+Description=Pedalboard CPU clock limit and audio priorities
+Before=pedalboard-jack.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/pedalboard/env
+ExecStart=/usr/lib/pedalboard/tune-audio.sh
