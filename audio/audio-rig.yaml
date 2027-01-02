@@ -1,124 +1,58 @@
-# Example: Audio-enabled setlist with neural amp modeling.
-# Demonstrates the full rig loaded at boot with snapshot-based tone switching.
+# Default rig: one amp and a reverb, both from Debian packages.
 #
-# Rig: distortion boost + 3 AIDA-X amp instances (parallel) + mixer + reverb + delay
-# Switching: instant via bypass/param changes (no plugin reload)
-# AIDA-X levels are in dB: PREGAIN -12 to 12, MASTER -15 to 15
-# Expression: per-snapshot assignment (like Helix/Kemper)
-
+#   guitar (input 2) -> amp with speaker cabinet -> reverb -> output 2
+#
+# PreGain sets how much the amp distorts. MasterGain makes the sounds equally loud.
+# Your own rig: see "Your own rig" in the README.
 audio:
   plugins:
     - id: 0
-      uri: "http://guitarix.sourceforge.net/plugins/gx_mxrdist_#_mxrdist_"
+      uri: "http://guitarix.sourceforge.net/plugins/gx_amp#GUITARIX"
     - id: 1
-      uri: "http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader"
-      model: "/etc/pedalboard/models/tw40_california_clean_deerinkstudios.json"
-    - id: 2
-      uri: "http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader"
-      model: "/etc/pedalboard/models/tw40_british_rhythm_deerinkstudios.json"
-    - id: 3
-      uri: "http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader"
-      model: "/etc/pedalboard/models/tw40_blues_deluxe_deerinkstudios.json"
-    - id: 4
       uri: "http://calf.sourceforge.net/plugins/Reverb"
-    - id: 5
-      uri: "http://calf.sourceforge.net/plugins/VintageDelay"
-    # Mixes the amps
-    - id: 6
-      uri: "http://gareus.org/oss/lv2/mixtri#lv2"
+
   connections:
-    # Guitar in → distortion pedal
     - ["system:capture_2", "effect_0:in"]
-    # Distortion → all amp instances (parallel)
-    - ["effect_0:out", "effect_1:lv2_audio_in_1"]
-    - ["effect_0:out", "effect_2:lv2_audio_in_1"]
-    - ["effect_0:out", "effect_3:lv2_audio_in_1"]
-    # Amp outputs → mixer → reverb. A bypassed amp passes the dry signal. Each snapshot
-    # bypasses two of the three, so the mixer subtracts the dry signal twice.
-    - ["effect_1:lv2_audio_out_1", "effect_6:in1"]
-    - ["effect_2:lv2_audio_out_1", "effect_6:in2"]
-    - ["effect_3:lv2_audio_out_1", "effect_6:in3"]
-    - ["effect_0:out", "effect_6:in4"]
-    - ["effect_6:out1", "effect_4:in_l"]
-    # Reverb → delay → output
-    - ["effect_4:out_l", "effect_5:in_l"]
-    - ["effect_5:out_l", "system:playback_2"]
-  # Physical pedal → CC mapping (which CC number each pedal sends)
+    - ["effect_0:out", "effect_1:in_l"]
+    - ["effect_0:out", "effect_1:in_r"]
+    - ["effect_1:out_l", "system:playback_2"]
+
+  # Control change numbers of the expression pedals
   expression:
     - { name: "Exp1", cc: 7 }
     - { name: "Exp2", cc: 11 }
+
   snapshots:
     - name: "Clean"
       state:
-        "0": { bypassed: true }
-        "1": { bypassed: false, params: { PREGAIN: 0, MASTER: 0 } }
-        "2": { bypassed: true }
-        "3": { bypassed: true }
-        "4": { bypassed: false, params: { decay_time: 2.5 } }
-        "5": { bypassed: true }
-        "6": &mixer { bypassed: false, params: { mix_0_0: 1, mix_1_0: 1, mix_2_0: 1, mix_3_0: -2 } }
-      expression:
-        Exp1: { instance: 1, param: "MASTER", min: -15, max: 0 }
-        Exp2: { instance: 4, param: "decay_time", min: 0.5, max: 5.0 }
+        "0": { bypassed: false, params: { PreGain: -10, Distortion: 20, MasterGain: 8.2 } }
+        "1": { bypassed: false, params: { amount: 0.25 } }
+      expression: &pedals
+        Exp1: { instance: 1, param: "level_out", min: 0.016, max: 1.0 } # volume
+        Exp2: { instance: 1, param: "amount", min: 0.0, max: 0.7 } # reverb
+
     - name: "Crunch"
       state:
-        "0": { bypassed: true }
-        "1": { bypassed: true }
-        "2": { bypassed: false, params: { PREGAIN: 0, MASTER: -5 } }
-        "3": { bypassed: true }
-        "4": { bypassed: true }
-        "5": { bypassed: false, params: { time_l: 4.0, feedback: 0.3 } }
-        "6": *mixer
-      expression:
-        Exp1: { instance: 2, param: "MASTER", min: -15, max: -5 }
-        Exp2: { instance: 5, param: "feedback", min: 0.0, max: 0.8 }
+        "0": { bypassed: false, params: { PreGain: 8, Distortion: 20, MasterGain: -18.7 } }
+        "1": { bypassed: false, params: { amount: 0.15 } }
+      expression: *pedals
+
     - name: "Lead"
       state:
-        "0": { bypassed: false, params: { DRIVE: 0.6, VOLUME: 0.7 } }
-        "1": { bypassed: true }
-        "2": { bypassed: true }
-        "3": { bypassed: false, params: { PREGAIN: 0, MASTER: -8 } }
-        "4": { bypassed: false, params: { decay_time: 3.0 } }
-        "5": { bypassed: false, params: { time_l: 5.0, feedback: 0.5 } }
-        "6": *mixer
-      expression:
-        Exp1: { instance: 3, param: "PREGAIN", min: -6, max: 6 }
-        Exp2: { instance: 0, param: "DRIVE", min: 0.0, max: 1.0 }
-
-global:
-  din_enabled: true
-  midi_clock: true
-  bpm: 120
+        "0": { bypassed: false, params: { PreGain: 16, Distortion: 20, MasterGain: -20 } }
+        "1": { bypassed: false, params: { amount: 0.25 } }
+      expression: *pedals
 
 presets:
-  - name: "Ballad"
+  - name: "Rig"
     audio_snapshot: "Clean"
     buttons:
       A: { label: "Clean", audio_snapshot: "Clean", color: green }
       B: { label: "Crunch", audio_snapshot: "Crunch", color: yellow }
       C: { label: "Lead", audio_snapshot: "Lead", color: red }
-      D: { label: "Reverb", cc: 80, toggle: true, color: blue }
-      E: { label: "Delay", cc: 81, toggle: true, color: cyan }
-      F: { label: "Boost", cc: 82, color: white, on_long_press: next_preset }
     encoders:
       Vol: { label: "Volume", cc: 7 }
-      Gain: { label: "Drive", cc: 91 }
+      Gain: { label: "Reverb", cc: 11 }
     analog:
       Exp1: { label: "Volume", cc: 7 }
       Exp2: { label: "Reverb", cc: 11 }
-
-  - name: "Rock"
-    audio_snapshot: "Crunch"
-    buttons:
-      A: { label: "Riff", audio_snapshot: "Crunch", color: yellow }
-      B: { label: "Solo", audio_snapshot: "Lead", color: red }
-      C: { label: "Clean", audio_snapshot: "Clean", color: green }
-      D: { label: "FX", cc: 80, toggle: true, color: blue }
-      E: { label: "", color: off }
-      F: { label: "Next", cc: 99, color: magenta, on_long_press: next_preset }
-    encoders:
-      Vol: { label: "Volume", cc: 7 }
-      Gain: { label: "Gain", cc: 91 }
-    analog:
-      Exp1: { label: "Gain", cc: 7 }
-      Exp2: { label: "Drive", cc: 11 }
