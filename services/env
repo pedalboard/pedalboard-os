@@ -9,3 +9,6 @@ MIDI_MATCH=pedalboard-midi
 
 # Bridge HTTP/WebSocket port
 BRIDGE_PORT=8080
+
+# Your own rig. The package updates audio-rig.yaml, but never touches other files.
+#AUDIO_RIG=/etc/pedalboard/my-rig.yaml
