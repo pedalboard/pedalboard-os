@@ -1,0 +1,8 @@
+# MOD UI offers a file selection only if the plugin declares mod:fileTypes. AIDA-X doesn't.
+@prefix mod: <http://moddevices.com/ns/mod#> .
+
+<http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json>
+    mod:fileTypes "aidadspmodel" .
+
+<http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#cabinet>
+    mod:fileTypes "cabsim" .

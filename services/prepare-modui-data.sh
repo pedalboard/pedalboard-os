@@ -5,9 +5,10 @@
 # home folder of the user it ran as. Copy both once; the originals stay.
 set -eu
 
-: "${MOD_DATA_DIR:?}" "${MOD_USER_PEDALBOARDS_DIR:?}"
+: "${MOD_DATA_DIR:?}" "${MOD_USER_PEDALBOARDS_DIR:?}" "${MOD_USER_FILES_DIR:?}"
 OLD_DATA=${OLD_DATA:-/opt/mod-ui/data}
 FAVORITES=${FAVORITES:-/etc/pedalboard/mod-favorites.json}
+MODELS=${MODELS:-/etc/pedalboard/models}
 OWNER=pedalboard:pedalboard
 
 # Copy the contents of folder $1 (may be missing) to the new folder $2.
@@ -51,3 +52,23 @@ if [ -f "$FAVORITES" ]; then
         install -o "${OWNER%:*}" -g "${OWNER#*:}" -m 644 "$FAVORITES" "$MOD_DATA_DIR/favorites.json"
     fi
 fi
+
+# Files that can be selected in MOD UI. It expects exactly these folder names.
+amps="$MOD_USER_FILES_DIR/Aida DSP Models"
+install -d -o "${OWNER%:*}" -g "${OWNER#*:}" "$MOD_USER_FILES_DIR" "$amps" "$MOD_USER_FILES_DIR/Speaker Cabinets IRs"
+
+# Link the installed amp models. The user's own files stay, also those with the same name.
+# Links to single files, because MOD UI doesn't follow links to folders.
+for file in "$amps"/*; do
+    if [ -L "$file" ] && [ ! -e "$file" ]; then
+        case "$(readlink "$file")" in
+            "$MODELS"/*) rm "$file" ;;
+        esac
+    fi
+done
+for file in "$MODELS"/*.json "$MODELS"/*.aidax; do
+    link="$amps/${file##*/}"
+    if [ -f "$file" ] && [ ! -e "$link" ] && [ ! -L "$link" ]; then
+        ln -s "$file" "$link"
+    fi
+done

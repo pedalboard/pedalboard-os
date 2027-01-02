@@ -26,6 +26,7 @@ services/mod-hardware-descriptor.json   etc/pedalboard/
 audio/audio-patches.json                etc/pedalboard/
 audio/audio-rig.yaml                    etc/pedalboard/
 audio/mod-favorites.json                etc/pedalboard/
+audio/pedalboard-aida-x-files.lv2         usr/lib/lv2/
 audio/models/tw40_blues_deluxe_deerinkstudios.json      etc/pedalboard/models/
 audio/models/tw40_blues_solo_deerinkstudios.json        etc/pedalboard/models/
 audio/models/tw40_british_lead_deerinkstudios.json      etc/pedalboard/models/

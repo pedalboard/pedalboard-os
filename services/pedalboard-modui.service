@@ -17,6 +17,7 @@ Environment=MOD_DEV_HOST=0
 Environment=MOD_HOST_PORT=5555
 Environment=MOD_DATA_DIR=/var/lib/pedalboard/mod-ui/data
 Environment=MOD_USER_PEDALBOARDS_DIR=/var/lib/pedalboard/mod-ui/pedalboards
+Environment=MOD_USER_FILES_DIR=/var/lib/pedalboard/user-files
 WorkingDirectory=/opt/mod-ui
 # '+': runs as root, to copy data from the folders used before.
 ExecStartPre=+/usr/lib/pedalboard/prepare-modui-data.sh
