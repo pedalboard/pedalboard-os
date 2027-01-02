@@ -76,7 +76,13 @@ Everything else comes from `make deps`:
 |----------|--------|
 | JACK, Calf, Guitarix | Debian |
 | AIDA-X | KXStudio |
-| MOD UI | git checkout in `/opt/mod-ui` |
+| MOD UI | git checkout in `/opt/mod-ui`, from [MOD Audio](https://github.com/mod-audio/mod-ui) (AGPL-3.0-or-later) |
+
+Most plugins have a plain default look in MOD UI. MOD's plugin graphics aren't installed, because
+they have no license.
+
+This project isn't affiliated with or endorsed by MOD Audio. The MOD logo in MOD UI is a registered
+trademark of its owner.
 
 Every build of `pedalboard-os` and `pedalboard-bridge` has its own version: the version in `debian/changelog`, the commit date (UTC) and the
 commit, e.g. `1.0.0+git20270101.184700.a2164d4`. To see what is installed:
