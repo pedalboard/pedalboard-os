@@ -156,13 +156,26 @@ curl -X POST http://192.168.1.166:8080/mode?set=studio
 
 ```
 /etc/pedalboard/
-├── env                   # AUDIO_CARD, MIDI_MATCH, BRIDGE_PORT, CPU_MAX_MHZ
+├── env                   # AUDIO_CARD, MIDI_MATCH, BRIDGE_PORT, CPU_MAX_MHZ, AUDIO_RIG
+├── audio-rig.yaml        # Default rig: plugins, connections and snapshots
 ├── audio-patches.json    # Audio plugin chain configuration
 ├── mod-hardware-descriptor.json
 └── models/               # AIDA-X neural amp models (.json)
 ```
 
 `/etc/pedalboard/env` is a conffile — preserved on package upgrades.
+
+### Your own rig
+
+An update can replace `audio-rig.yaml`. To keep your own rig, save it under another name:
+
+```bash
+sudo cp /etc/pedalboard/audio-rig.yaml /etc/pedalboard/my-rig.yaml
+echo 'AUDIO_RIG=/etc/pedalboard/my-rig.yaml' | sudo tee -a /etc/pedalboard/env
+sudo systemctl restart pedalboard-bridge
+```
+
+Gig mode then uses this file. Studio mode uses the pedalboard that is open in MOD UI.
 
 `CPU_MAX_MHZ` limits the CPU clock to keep the compute module cool (default 1500, 0 for no
 limit). At full clock a CM5 without a heat sink reaches 86 °C and slows itself down.
@@ -234,3 +247,7 @@ interference on these lines can look like a SysRq command.
 ## License
 
 [GPL-3.0](LICENSE)
+
+Except the amp models in `audio/models/`: they are by deer ink studios, licensed under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). You may share them
+unchanged and with this credit, but not sell them. See [audio/models](audio/models/README.md).

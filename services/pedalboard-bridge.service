@@ -8,8 +8,10 @@ LimitRTPRIO=95
 LimitMEMLOCK=infinity
 Type=simple
 User=laenzi
+# The default. AUDIO_RIG in the file below replaces it.
+Environment=AUDIO_RIG=/etc/pedalboard/audio-rig.yaml
 EnvironmentFile=/etc/pedalboard/env
-ExecStart=/usr/bin/pedalboard-bridge --midi ${MIDI_MATCH} --addr 0.0.0.0:${BRIDGE_PORT} --audio /etc/pedalboard/audio-rig.yaml --modhost localhost:5555
+ExecStart=/usr/bin/pedalboard-bridge --midi ${MIDI_MATCH} --addr 0.0.0.0:${BRIDGE_PORT} --audio ${AUDIO_RIG} --modhost localhost:5555
 Restart=always
 RestartSec=2
 Environment=RUST_LOG=info
