@@ -11,8 +11,6 @@ permissions:
 jobs:
   build-deb:
     runs-on: ubuntu-latest
-    outputs:
-      deb: ${{ steps.collect.outputs.deb }}
     container:
       image: debian:bookworm
       env:
@@ -36,11 +34,9 @@ jobs:
         run: dpkg-buildpackage -us -uc -b
 
       - name: Collect artifact
-        id: collect
         run: |
           mkdir -p dist
           mv ../pedalboard-os_*.deb dist/
-          echo "deb=$(basename dist/*.deb)" >> "$GITHUB_OUTPUT"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -64,7 +60,8 @@ jobs:
           files: dist/pedalboard-os_*.deb
 
   clean-latest:
-    # Each build has its own file name, so the previous .deb must be removed
+    # Each build has its own file name, so older .debs must be removed. The newest one may
+    # come from another build that runs at the same time.
     needs: build-deb
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -73,10 +70,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          DEB: ${{ needs.build-deb.outputs.deb }}
         run: |
           assets=$(gh release view latest --json assets -q '.assets[].name')
-          grep -qxF "$DEB" <<< "$assets"
-          grep '^pedalboard-os_.*\.deb$' <<< "$assets" | grep -vxF "$DEB" | while read -r old; do
-            gh release delete-asset latest "$old" --yes
+          grep '^pedalboard-os_.*\.deb$' <<< "$assets" | sort -V | head -n -1 | while read -r old; do
+            gh release delete-asset latest "$old" --yes || echo "$old was already removed"
           done
