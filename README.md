@@ -223,3 +223,7 @@ interference on these lines can look like a SysRq command.
 ## License
 
 [GPL-3.0](LICENSE)
+
+Except the amp models in `audio/models/`: they are by deer ink studios, licensed under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). You may share them
+unchanged and with this credit, but not sell them. See [audio/models](audio/models/README.md).

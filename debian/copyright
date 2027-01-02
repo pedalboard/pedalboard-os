@@ -1,0 +1,26 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: pedalboard-os
+Source: https://github.com/pedalboard/pedalboard-os
+Comment:
+ The amp models may not be used commercially. Remove them before selling a
+ device with this package.
+
+Files: *
+Copyright: 2026-2027 The contributors of pedalboard-os
+License: GPL-3
+ On Debian systems, the full text of the GNU General Public License version 3
+ is in /usr/share/common-licenses/GPL-3.
+
+Files: audio/models/*.json
+Copyright: deer ink studios
+License: CC-BY-NC-ND-4.0
+ TW40 pack: models of the Egnater Tweaker 40 amplifier for AIDA-X, installed
+ unchanged in /etc/pedalboard/models. The license is stated in the metadata of
+ each file.
+ .
+ Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International.
+ You may share the files unchanged and with this credit, but not for commercial
+ purposes. The full text is at
+ https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
+ .
+ The files are provided as they are, without warranties of any kind.
